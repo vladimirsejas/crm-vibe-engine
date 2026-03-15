@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini CRM - Frutaria Vladi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Auth View -->
+    <div id="auth-view" class="view-container">
+        <div class="auth-card">
+            <div class="logo-container">
+                <i class="fa-solid fa-apple-whole logo-icon"></i>
+                <h2>Frutaria Vladi <span>CRM</span></h2>
+            </div>
+            
+            <p id="auth-title" class="auth-subtitle">Entre com sua senha</p>
+            
+            <form id="auth-form">
+                <div class="input-group">
+                    <label for="password">Senha</label>
+                    <div class="password-input">
+                        <input type="password" id="password" required placeholder="Sua senha">
+                        <button type="button" class="icon-btn" id="toggle-pwd"><i class="fa-regular fa-eye"></i></button>
+                    </div>
+                </div>
+                
+                <div class="input-group checkbox-group" id="keep-logged-group">
+                    <input type="checkbox" id="keep-logged">
+                    <label for="keep-logged">Manter sessão</label>
+                </div>
+
+                <div id="auth-error" class="error-text hidden">Senha incorreta.</div>
+                
+                <button type="submit" class="btn primary-btn full-width" id="auth-btn">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- CRM View -->
+    <div id="crm-view" class="view-container hidden">
+        <header class="app-header">
+            <div class="logo-container sm">
+                <i class="fa-solid fa-apple-whole logo-icon"></i>
+                <h2>Frutaria Vladi</h2>
+            </div>
+            
+            <div class="header-actions">
+                <button class="btn auth-btn" id="change-pwd-btn"><i class="fa-solid fa-key"></i> Senha</button>
+                <button class="btn danger-btn" id="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Sair</button>
+            </div>
+        </header>
+
+        <main class="crm-main">
+            <div class="toolbar">
+                <div class="search-box">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Buscar cliente ou empresa...">
+                </div>
+                
+                <div class="toolbar-actions">
+                    <select id="filter-state" class="select-input">
+                        <option value="all">Todos os estados</option>
+                        <option value="novo">Novo</option>
+                        <option value="contatado">Contatado</option>
+                        <option value="proposta">Proposta</option>
+                        <option value="fechado">Fechado</option>
+                        <option value="perdido">Perdido</option>
+                    </select>
+
+                    <button class="btn secondary-btn" id="import-btn"><i class="fa-solid fa-upload"></i> Importar</button>
+                    <button class="btn secondary-btn" id="export-btn"><i class="fa-solid fa-download"></i> Exportar</button>
+                    <button class="btn primary-btn" id="add-client-btn"><i class="fa-solid fa-plus"></i> Novo Cliente</button>
+                    <input type="file" id="import-file" accept=".json" class="hidden">
+                </div>
+            </div>
+
+            <div class="kanban-board" id="board">
+                <!-- Columns will be injected by JS -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Client Modal -->
+    <div id="client-modal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Novo Cliente</h3>
+                <button class="close-modal"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <form id="client-form">
+                <input type="hidden" id="client-id">
+                
+                <div class="input-group">
+                    <label for="client-name">Nome *</label>
+                    <input type="text" id="client-name" required placeholder="Nome do cliente">
+                </div>
+                
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="client-company">Empresa</label>
+                        <input type="text" id="client-company" placeholder="Ex: Mercado Silva">
+                    </div>
+                    <div class="input-group">
+                        <label for="client-state">Estado</label>
+                        <select id="client-state" class="select-input" required>
+                            <option value="novo">Novo</option>
+                            <option value="contatado">Contatado</option>
+                            <option value="proposta">Proposta</option>
+                            <option value="fechado">Fechado</option>
+                            <option value="perdido">Perdido</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="client-phone">WhatsApp</label>
+                        <input type="text" id="client-phone" placeholder="(00) 00000-0000">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="client-email">E-mail</label>
+                        <input type="email" id="client-email" placeholder="cliente@email.com">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="client-notes">Notas</label>
+                    <textarea id="client-notes" rows="3" placeholder="Informações adicionais..."></textarea>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn cancel-btn close-modal">Cancelar</button>
+                    <button type="submit" class="btn primary-btn">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="password-modal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Alterar Senha</h3>
+                <button class="close-modal"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <form id="change-pwd-form">
+                <div class="input-group">
+                    <label for="current-pwd">Senha Atual</label>
+                    <input type="password" id="current-pwd" required>
+                </div>
+                <div class="input-group">
+                    <label for="new-pwd">Nova Senha</label>
+                    <input type="password" id="new-pwd" required>
+                </div>
+                <div id="change-pwd-error" class="error-text hidden">Senha atual incorreta.</div>
+                <div class="modal-actions">
+                    <button type="button" class="btn cancel-btn close-modal">Cancelar</button>
+                    <button type="submit" class="btn primary-btn">Alterar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div id="delete-modal" class="modal-overlay hidden">
+        <div class="modal sm-modal">
+            <div class="modal-header">
+                <h3>Excluir Cliente</h3>
+            </div>
+            <p>Tem certeza que deseja excluir este cliente? Esta ação não pode ser desfeita.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn cancel-btn close-modal">Cancelar</button>
+                <button type="button" class="btn danger-btn" id="confirm-delete">Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
